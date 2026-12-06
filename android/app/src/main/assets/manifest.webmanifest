@@ -1,9 +1,9 @@
 {
-  "id": "./",
+  "id": "https://skivn-ha.github.io/QR-Code/",
   "name": "QR Code",
   "short_name": "QR Code",
   "description": "Create, scan, and save QR codes and barcodes on your device.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#111827",

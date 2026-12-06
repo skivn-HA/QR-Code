@@ -9,12 +9,12 @@
     <meta name="apple-mobile-web-app-title" content="QR Code">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="manifest" href="manifest.webmanifest">
+    <script src="js/install.js"></script>
     <link rel="icon" href="icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <title>QR Code</title>
     <script src="js/tailwindcss.js"></script>
     <link rel="stylesheet" href="css/font-awesome.min.css">
-    <script src="js/install.js" defer></script>
     <script src="js/qr-storage.js"></script>
     <script src="js/qrcode.min.js"></script>
     <script src="js/JsBarcode.all.min.js"></script>
@@ -42,6 +42,21 @@
             opacity: 0.55;
             outline: 2px solid #facc15;
         }
+        #install-app,
+        #install-ios {
+            display: none;
+        }
+        #install-app.install-ready {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 1.25rem;
+        }
+        #install-ios.install-ready {
+            display: block;
+            margin-top: 1rem;
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
     </style>
 </head>
 <body class="text-white">
@@ -52,6 +67,10 @@
             </div>
             <h1 class="text-3xl font-bold">QR Code</h1>
             <p class="text-gray-400 mt-2">Create or scan QR and bar codes</p>
+            <button id="install-app" type="button" class="px-4 py-2 rounded-md text-sm font-medium text-white gradient-bg">
+                <i class="fas fa-download mr-2"></i>Install app
+            </button>
+            <p id="install-ios">To install QR Code, tap Share, then Add to Home Screen.</p>
         </div>
 
         <div id="header-favorites" class="text-center mb-8 hidden w-full max-w-sm">

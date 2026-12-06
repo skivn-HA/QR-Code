@@ -1,4 +1,4 @@
-const CACHE = "qr-code-v2";
+const CACHE = "qr-code-v3";
 const SHELL = [
     "./",
     "./index.html",
@@ -43,8 +43,9 @@ const SHELL = [
 self.addEventListener("install", function (event) {
     event.waitUntil(caches.open(CACHE).then(function (cache) {
         return cache.addAll(SHELL);
+    }).then(function () {
+        return self.skipWaiting();
     }));
-    self.skipWaiting();
 });
 
 self.addEventListener("activate", function (event) {
@@ -52,8 +53,9 @@ self.addEventListener("activate", function (event) {
         return Promise.all(keys.filter(function (key) { return key !== CACHE; }).map(function (key) {
             return caches.delete(key);
         }));
+    }).then(function () {
+        return self.clients.claim();
     }));
-    self.clients.claim();
 });
 
 self.addEventListener("fetch", function (event) {
