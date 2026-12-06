@@ -1,4 +1,4 @@
-const CACHE = "qr-code-v1";
+const CACHE = "qr-code-v2";
 const SHELL = [
     "./",
     "./index.html",
@@ -12,6 +12,7 @@ const SHELL = [
     "./apple-touch-icon.png",
     "./jsQR.js",
     "./js/tailwindcss.js",
+    "./js/install.js",
     "./js/qr-storage.js",
     "./js/qrcode.min.js",
     "./js/JsBarcode.all.min.js",
