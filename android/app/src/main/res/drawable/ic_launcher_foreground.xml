@@ -7,14 +7,14 @@
     <!-- QR-code glyph centred within the adaptive-icon safe zone (approx 30..78) -->
     <group>
         <!-- Top-left finder pattern -->
-        <path android:fillColor="#FFFFFFFF"
-            android:pathData="M34,34 h13 v13 h-13 z M37,37 v7 h7 v-7 z" />
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M34,34h13v13h-13z M37,37h7v7h-7z M39,39h3v3h-3z" />
         <!-- Top-right finder pattern -->
-        <path android:fillColor="#FFFFFFFF"
-            android:pathData="M61,34 h13 v13 h-13 z M64,37 v7 h7 v-7 z" />
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M61,34h13v13h-13z M64,37h7v7h-7z M66,39h3v3h-3z" />
         <!-- Bottom-left finder pattern -->
-        <path android:fillColor="#FFFFFFFF"
-            android:pathData="M34,61 h13 v13 h-13 z M37,64 v7 h7 v-7 z" />
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M34,61h13v13h-13z M37,64h7v7h-7z M39,66h3v3h-3z" />
         <!-- Scattered data modules (bottom-right quadrant + accents) -->
         <path android:fillColor="#FFFFFFFF" android:pathData="M52,34 h3 v3 h-3 z" />
         <path android:fillColor="#FFFFFFFF" android:pathData="M52,40 h3 v3 h-3 z" />
