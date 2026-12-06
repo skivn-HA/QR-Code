@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+!QR-Code-Generator.apk
+.idea/
+*.iml
+captures/

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="QR Code">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <title>QR Code</title>
+    <script src="js/tailwindcss.js"></script>
+    <link rel="stylesheet" href="css/font-awesome.min.css">
+    <script src="js/qr-storage.js"></script>
+    <script src="js/qrcode.min.js"></script>
+    <script src="js/JsBarcode.all.min.js"></script>
+    <style>
+        body {
+            background-color: #111827;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #232526 0%, #8a2be2 100%);
+        }
+        .home-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .home-btn:active {
+            transform: scale(0.97);
+        }
+        .drag-handle {
+            touch-action: none;
+            cursor: grab;
+        }
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+        .is-dragging {
+            opacity: 0.55;
+            outline: 2px solid #facc15;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div id="app-shell" class="min-h-screen flex flex-col items-center justify-center p-6">
+        <div id="header-main" class="text-center mb-10">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-2xl gradient-bg mb-5 shadow-lg">
+                <i class="fas fa-qrcode text-5xl text-white"></i>
+            </div>
+            <h1 class="text-3xl font-bold">QR Code</h1>
+            <p class="text-gray-400 mt-2">Create or scan QR and bar codes</p>
+        </div>
+
+        <div id="header-favorites" class="text-center mb-8 hidden w-full max-w-sm">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-yellow-600/30 border-2 border-yellow-400 mb-4">
+                <i class="fas fa-star text-4xl text-yellow-400"></i>
+            </div>
+            <h1 class="text-2xl font-bold">Favorites</h1>
+            <p class="text-gray-400 mt-1 text-sm">Reorder saved codes, or group them into folders</p>
+        </div>
+
+        <!-- Main menu -->
+        <div id="panel-main" class="w-full max-w-sm space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+                <a href="generate.html"
+                   class="home-btn flex flex-col items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/40 text-2xl">
+                        <i class="fas fa-qrcode"></i>
+                    </span>
+                    <span class="block text-sm leading-tight">Create QR Code</span>
+                </a>
+                <a href="barcode.html"
+                   class="home-btn flex flex-col items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/40 text-2xl">
+                        <i class="fas fa-barcode"></i>
+                    </span>
+                    <span class="block text-sm leading-tight">Create Bar Code</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <a href="scan.html"
+                   class="home-btn flex flex-col items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/40 text-2xl">
+                        <i class="fas fa-qrcode"></i>
+                    </span>
+                    <span class="block text-sm leading-tight">Scan QR Code</span>
+                </a>
+                <a href="scan.html?mode=barcode"
+                   class="home-btn flex flex-col items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/40 text-2xl">
+                        <i class="fas fa-barcode"></i>
+                    </span>
+                    <span class="block text-sm leading-tight">Scan Bar Code</span>
+                </a>
+            </div>
+
+            <button id="show-favorites" type="button"
+               class="home-btn flex items-center gap-4 w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold p-5 rounded-xl shadow-lg text-left">
+                <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/40 text-2xl">
+                    <i class="fas fa-star"></i>
+                </span>
+                <span class="text-left flex-1">
+                    <span class="block text-lg">Favorites</span>
+                    <span class="block text-sm text-yellow-100/80">View your saved QR codes</span>
+                </span>
+                <span id="favorites-count" class="text-sm text-yellow-200/90 hidden"></span>
+            </button>
+        </div>
+
+        <!-- Favorites panel -->
+        <div id="panel-favorites" class="w-full max-w-sm hidden">
+            <button id="back-main" type="button"
+                class="inline-flex items-center gap-2 mb-4 text-gray-300 hover:text-white transition">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button id="new-folder" type="button"
+                class="w-full mb-2 bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 px-4 rounded-xl transition">
+                <i class="fas fa-folder-plus mr-1"></i> New Folder
+            </button>
+            <p class="text-gray-500 text-xs mb-3">Drag the handle to reorder. Use Move to put a code in a folder.</p>
+            <div class="bg-yellow-50 bg-opacity-10 border-2 border-yellow-400 rounded-xl p-4">
+                <div id="favorites-board" class="space-y-3">
+                    <section id="unsorted-section">
+                        <h5 id="unsorted-label" class="hidden text-yellow-200/80 text-xs font-semibold uppercase tracking-wide mb-2">Unsorted</h5>
+                        <ul id="unsorted-list" data-folder-id="" class="space-y-2"></ul>
+                    </section>
+                    <div id="folder-sections" class="space-y-3"></div>
+                </div>
+                <p id="favorites-empty" class="text-gray-500 text-sm text-center py-6">
+                    No favorites yet.<br>
+                    <span class="text-gray-600 text-xs">Save a scan or generated QR code with the star button.</span>
+                </p>
+            </div>
+        </div>
+
+        <p id="footer-note" class="text-gray-600 text-xs mt-12">🔒 Works locally on your device</p>
+    </div>
+
+    <!-- Delete favorite confirmation -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+        <div class="w-full max-w-sm bg-gray-800 rounded-2xl shadow-2xl border border-gray-600 overflow-hidden">
+            <div class="bg-red-900/40 px-5 py-4 border-b border-gray-700 flex items-center gap-3">
+                <span class="flex items-center justify-center w-10 h-10 rounded-full bg-red-600/30 text-red-400">
+                    <i class="fas fa-trash-alt text-lg"></i>
+                </span>
+                <h3 id="delete-modal-title" class="text-lg font-bold text-white">Remove Favorite</h3>
+            </div>
+            <div class="px-5 py-5">
+                <p id="delete-modal-message" class="text-gray-200 text-base leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 px-5 pb-5">
+                <button id="delete-modal-cancel" type="button"
+                    class="py-3 px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-white font-semibold transition">
+                    Cancel
+                </button>
+                <button id="delete-modal-confirm" type="button"
+                    class="py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold transition">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Folder name -->
+    <div id="folder-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+        <div class="w-full max-w-sm bg-gray-800 rounded-2xl shadow-2xl border border-gray-600 overflow-hidden">
+            <div class="bg-yellow-900/40 px-5 py-4 border-b border-gray-700 flex items-center gap-3">
+                <span class="flex items-center justify-center w-10 h-10 rounded-full bg-yellow-600/30 text-yellow-400">
+                    <i class="fas fa-folder text-lg"></i>
+                </span>
+                <h3 id="folder-modal-title" class="text-lg font-bold text-white">New Folder</h3>
+            </div>
+            <div class="px-5 py-5">
+                <label for="folder-name" class="block text-sm text-gray-300 mb-2">Folder name</label>
+                <input id="folder-name" type="text" maxlength="60"
+                    class="w-full p-3 rounded-lg bg-gray-900 text-white border border-gray-600 focus:border-yellow-400 focus:outline-none"
+                    placeholder="e.g. Work">
+            </div>
+            <div class="grid grid-cols-2 gap-3 px-5 pb-5">
+                <button id="folder-modal-cancel" type="button"
+                    class="py-3 px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-white font-semibold transition">
+                    Cancel
+                </button>
+                <button id="folder-modal-save" type="button"
+                    class="py-3 px-4 rounded-xl bg-yellow-600 hover:bg-yellow-700 text-white font-semibold transition">
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Move favorite to a folder -->
+    <div id="move-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+        <div class="w-full max-w-sm bg-gray-800 rounded-2xl shadow-2xl border border-gray-600 overflow-hidden">
+            <div class="bg-yellow-900/40 px-5 py-4 border-b border-gray-700">
+                <h3 class="text-lg font-bold text-white">Move to Folder</h3>
+                <p id="move-modal-name" class="text-yellow-200 text-sm mt-1 break-words"></p>
+            </div>
+            <div id="move-folder-options" class="px-5 py-4 space-y-2 max-h-64 overflow-y-auto"></div>
+            <div class="px-5 pb-3">
+                <button id="move-create-folder" type="button"
+                    class="w-full py-2.5 px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-white font-semibold transition text-sm">
+                    <i class="fas fa-folder-plus mr-1"></i> New folder
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 px-5 pb-5">
+                <button id="move-modal-cancel" type="button"
+                    class="py-3 px-4 rounded-xl bg-gray-700 hover:bg-gray-600 text-white font-semibold transition">
+                    Cancel
+                </button>
+                <button id="move-modal-save" type="button"
+                    class="py-3 px-4 rounded-xl bg-yellow-600 hover:bg-yellow-700 text-white font-semibold transition">
+                    Move
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR code viewer -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+        <div class="w-full max-w-sm bg-gray-800 rounded-2xl shadow-2xl border border-gray-600 overflow-hidden">
+            <div class="gradient-bg px-5 py-4 border-b border-gray-700 flex items-center justify-between gap-3">
+                <h3 id="qr-modal-title" class="text-lg font-bold text-white truncate flex-1"></h3>
+                <button id="qr-modal-close" type="button"
+                    class="flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white transition shrink-0">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="px-5 py-6 flex flex-col items-center">
+                <div id="qr-modal-display" class="bg-white rounded-xl p-3 shadow-inner inline-flex items-center justify-center"></div>
+                <p class="text-gray-400 text-xs text-center mt-4 px-2 break-words w-full" id="qr-modal-text"></p>
+            </div>
+            <div class="px-5 pb-5">
+                <button id="qr-modal-done" type="button"
+                    class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const panelMain = document.getElementById('panel-main');
+        const panelFavorites = document.getElementById('panel-favorites');
+        const headerMain = document.getElementById('header-main');
+        const headerFavorites = document.getElementById('header-favorites');
+        const footerNote = document.getElementById('footer-note');
+        const showFavoritesBtn = document.getElementById('show-favorites');
+        const backMainBtn = document.getElementById('back-main');
+        const appShell = document.getElementById('app-shell');
+        const favoritesBoard = document.getElementById('favorites-board');
+        const unsortedSection = document.getElementById('unsorted-section');
+        const unsortedLabel = document.getElementById('unsorted-label');
+        const unsortedList = document.getElementById('unsorted-list');
+        const folderSections = document.getElementById('folder-sections');
+        const favoritesEmpty = document.getElementById('favorites-empty');
+        const favoritesCount = document.getElementById('favorites-count');
+        const newFolderBtn = document.getElementById('new-folder');
+        const deleteModal = document.getElementById('delete-modal');
+        const deleteModalTitle = document.getElementById('delete-modal-title');
+        const deleteModalMessage = document.getElementById('delete-modal-message');
+        const deleteModalCancel = document.getElementById('delete-modal-cancel');
+        const deleteModalConfirm = document.getElementById('delete-modal-confirm');
+        const folderModal = document.getElementById('folder-modal');
+        const folderModalTitle = document.getElementById('folder-modal-title');
+        const folderNameInput = document.getElementById('folder-name');
+        const folderModalCancel = document.getElementById('folder-modal-cancel');
+        const folderModalSave = document.getElementById('folder-modal-save');
+        const moveModal = document.getElementById('move-modal');
+        const moveModalName = document.getElementById('move-modal-name');
+        const moveFolderOptions = document.getElementById('move-folder-options');
+        const moveCreateFolderBtn = document.getElementById('move-create-folder');
+        const moveModalCancel = document.getElementById('move-modal-cancel');
+        const moveModalSave = document.getElementById('move-modal-save');
+        const qrModal = document.getElementById('qr-modal');
+        const qrModalTitle = document.getElementById('qr-modal-title');
+        const qrModalDisplay = document.getElementById('qr-modal-display');
+        const qrModalText = document.getElementById('qr-modal-text');
+        const qrModalClose = document.getElementById('qr-modal-close');
+        const qrModalDone = document.getElementById('qr-modal-done');
+
+        let pendingDelete = null;
+        let activeQrInstance = null;
+        let folderModalMode = 'create';
+        let renameFolderId = null;
+        let pendingMoveId = null;
+        let pendingMoveFolderId = null;
+        let moveAfterCreate = false;
+        const collapsedFolders = new Set();
+        let dragState = null;
+
+        function escapeHtml(s) {
+            return s.replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function canOpen(text) {
+            const t = text.trim();
+            return /^(https?:\/\/|mailto:|tel:|sms:|www\.)/i.test(t);
+        }
+
+        function openExternal(url) {
+            let target = url.trim();
+            if (/^www\./i.test(target)) target = 'https://' + target;
+            if (window.AndroidBridge && window.AndroidBridge.openInBrowser) {
+                window.AndroidBridge.openInBrowser(target);
+            } else {
+                window.open(target, '_blank');
+            }
+        }
+
+        function copyText(text) {
+            if (window.AndroidBridge && window.AndroidBridge.copyText) {
+                window.AndroidBridge.copyText(text);
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
+        }
+
+        function updateFavoritesCount() {
+            const count = QRStorage.loadFavorites().length;
+            if (count > 0) {
+                favoritesCount.textContent = count;
+                favoritesCount.classList.remove('hidden');
+            } else {
+                favoritesCount.classList.add('hidden');
+            }
+        }
+
+        function showFavoritesView() {
+            panelMain.classList.add('hidden');
+            headerMain.classList.add('hidden');
+            footerNote.classList.add('hidden');
+            panelFavorites.classList.remove('hidden');
+            headerFavorites.classList.remove('hidden');
+            appShell.classList.remove('justify-center');
+            appShell.classList.add('justify-start');
+            renderFavorites();
+        }
+
+        function showMainView() {
+            panelFavorites.classList.add('hidden');
+            headerFavorites.classList.add('hidden');
+            panelMain.classList.remove('hidden');
+            headerMain.classList.remove('hidden');
+            footerNote.classList.remove('hidden');
+            appShell.classList.add('justify-center');
+            appShell.classList.remove('justify-start');
+            updateFavoritesCount();
+        }
+
+        function knownFolderIds() {
+            return new Set(QRStorage.loadFolders().map(folder => folder.id));
+        }
+
+        function favoritesInFolder(list, folderId, validIds) {
+            if (!folderId) {
+                return list.filter(fav => !fav.folderId || !validIds.has(fav.folderId));
+            }
+            return list.filter(fav => fav.folderId === folderId);
+        }
+
+        function dragHandle(kind) {
+            return '<button type="button" data-drag-handle="' + kind + '" ' +
+                'class="drag-handle self-center w-8 h-8 rounded-lg bg-gray-800 text-gray-300 hover:text-white shrink-0" ' +
+                'aria-label="Drag to reorder" title="Drag to reorder">' +
+                '<i class="fas fa-bars text-sm pointer-events-none"></i></button>';
+        }
+
+        function favoriteCard(fav) {
+            const openable = canOpen(fav.text);
+            const date = new Date(fav.createdAt).toLocaleDateString();
+            const isBarcode = fav.kind === 'barcode';
+            const symbol = isBarcode ? 'fa-barcode' : 'fa-qrcode';
+            const symbolLabel = isBarcode ? 'Show barcode' : 'Show QR code';
+            return '<li data-fav-id="' + escapeHtml(fav.id) + '" class="bg-gray-900 rounded-lg p-3">' +
+                '<div class="flex items-center gap-2">' +
+                    dragHandle('fav') +
+                    '<div class="flex-1 min-w-0">' +
+                        '<div class="flex items-start justify-between gap-2">' +
+                            '<div class="flex items-start gap-2 min-w-0">' +
+                                '<i class="fas fa-star text-yellow-400 mt-1 text-base shrink-0"></i>' +
+                                '<span class="font-semibold text-yellow-200 break-words text-lg">' + escapeHtml(fav.name) + '</span>' +
+                            '</div>' +
+                            '<button data-act="qr" data-id="' + escapeHtml(fav.id) + '" type="button" ' +
+                                'class="shrink-0 flex items-center justify-center w-10 h-10 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 transition" ' +
+                                'title="' + symbolLabel + '" aria-label="' + symbolLabel + '">' +
+                                '<i class="fas ' + symbol + ' text-lg pointer-events-none"></i>' +
+                            '</button>' +
+                        '</div>' +
+                        '<div class="break-words text-gray-300 text-xs mt-1">' + escapeHtml(fav.text) + '</div>' +
+                        '<div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3">' +
+                            '<span class="text-gray-500 text-xs mr-auto">' + date + '</span>' +
+                            (openable ? '<button data-act="open" data-id="' + escapeHtml(fav.id) + '" type="button" class="text-blue-300 hover:text-blue-200 text-sm font-medium">Open</button>' : '') +
+                            '<button data-act="copy" data-id="' + escapeHtml(fav.id) + '" type="button" class="text-purple-300 hover:text-purple-200 text-sm font-medium">Copy</button>' +
+                            '<button data-act="move" data-id="' + escapeHtml(fav.id) + '" type="button" class="text-yellow-300 hover:text-yellow-200 text-sm font-medium">Move</button>' +
+                            '<button data-act="del" data-id="' + escapeHtml(fav.id) + '" type="button" class="text-red-300 hover:text-red-200 text-sm font-medium">Delete</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</li>';
+        }
+
+        function renderFavoriteList(ul, items) {
+            ul.innerHTML = items.map(fav => favoriteCard(fav)).join('');
+        }
+
+        function renderFavorites() {
+            const validIds = knownFolderIds();
+            const stored = QRStorage.loadFavorites();
+            let cleaned = false;
+            stored.forEach(fav => {
+                if (fav.folderId && !validIds.has(fav.folderId)) {
+                    delete fav.folderId;
+                    cleaned = true;
+                }
+            });
+            if (cleaned) QRStorage.saveFavorites(stored);
+            const list = stored;
+            const folders = QRStorage.loadFolders();
+            const unsorted = favoritesInFolder(list, null, validIds);
+            const showEmpty = list.length === 0 && folders.length === 0;
+
+            favoritesEmpty.style.display = showEmpty ? 'block' : 'none';
+            favoritesBoard.style.display = showEmpty ? 'none' : 'block';
+            updateFavoritesCount();
+
+            const showUnsorted = unsorted.length > 0 || folders.length === 0;
+            unsortedSection.style.display = showUnsorted && !showEmpty ? 'block' : 'none';
+            unsortedLabel.classList.toggle('hidden', folders.length === 0);
+            renderFavoriteList(unsortedList, showUnsorted ? unsorted : []);
+
+            folderSections.innerHTML = folders.map(folder => {
+                const items = favoritesInFolder(list, folder.id, validIds);
+                const collapsed = collapsedFolders.has(folder.id);
+                const body = items.length
+                    ? '<ul data-folder-id="' + escapeHtml(folder.id) + '" class="space-y-2 mt-2' + (collapsed ? ' hidden' : '') + '">' +
+                        items.map(fav => favoriteCard(fav)).join('') +
+                      '</ul>'
+                    : '<p class="text-gray-500 text-xs mt-2' + (collapsed ? ' hidden' : '') + '">No favorites in this folder.</p>';
+                return '<section data-folder-card="' + escapeHtml(folder.id) + '" class="border border-yellow-400/40 rounded-lg p-2">' +
+                    '<div class="flex items-center gap-2">' +
+                        dragHandle('folder') +
+                        '<button data-act="folder-toggle" data-id="' + escapeHtml(folder.id) + '" type="button" ' +
+                            'class="flex-1 min-w-0 text-left flex items-center gap-2 py-1">' +
+                            '<i class="fas fa-folder text-yellow-400 shrink-0"></i>' +
+                            '<span class="font-semibold text-yellow-100 break-words">' + escapeHtml(folder.name) + '</span>' +
+                            '<span class="text-gray-500 text-xs shrink-0">' + items.length + '</span>' +
+                            '<i class="fas fa-chevron-' + (collapsed ? 'right' : 'down') + ' text-gray-400 text-xs ml-auto"></i>' +
+                        '</button>' +
+                        '<button data-act="folder-rename" data-id="' + escapeHtml(folder.id) + '" type="button" ' +
+                            'class="w-9 h-9 rounded-lg bg-gray-800 text-gray-300 hover:text-white shrink-0" aria-label="Rename folder" title="Rename folder">' +
+                            '<i class="fas fa-pen text-xs pointer-events-none"></i></button>' +
+                        '<button data-act="folder-del" data-id="' + escapeHtml(folder.id) + '" type="button" ' +
+                            'class="w-9 h-9 rounded-lg bg-gray-800 text-red-300 hover:text-red-200 shrink-0" aria-label="Delete folder" title="Delete folder">' +
+                            '<i class="fas fa-trash-alt text-xs pointer-events-none"></i></button>' +
+                    '</div>' +
+                    body +
+                '</section>';
+            }).join('');
+        }
+
+        function showDeleteConfirm(fav) {
+            pendingDelete = { type: 'favorite', id: fav.id };
+            deleteModalTitle.textContent = 'Remove Favorite';
+            deleteModalMessage.innerHTML =
+                'Remove &ldquo;<span class="text-yellow-300 font-semibold">' + escapeHtml(fav.name) + '</span>&rdquo; from Favorites?';
+            deleteModal.classList.remove('hidden');
+        }
+
+        function showDeleteFolder(folder) {
+            pendingDelete = { type: 'folder', id: folder.id };
+            deleteModalTitle.textContent = 'Delete Folder';
+            deleteModalMessage.innerHTML =
+                'Delete folder &ldquo;<span class="text-yellow-300 font-semibold">' + escapeHtml(folder.name) +
+                '</span>&rdquo;? Favorites inside it stay in your list.';
+            deleteModal.classList.remove('hidden');
+        }
+
+        function closeDeleteConfirm() {
+            deleteModal.classList.add('hidden');
+            pendingDelete = null;
+        }
+
+        function confirmDelete() {
+            if (!pendingDelete) return;
+            if (pendingDelete.type === 'folder') {
+                collapsedFolders.delete(pendingDelete.id);
+                QRStorage.removeFolder(pendingDelete.id);
+            } else {
+                QRStorage.removeFavorite(pendingDelete.id);
+            }
+            closeDeleteConfirm();
+            renderFavorites();
+        }
+
+        function openFolderModal(mode, folder) {
+            folderModalMode = mode;
+            renameFolderId = folder ? folder.id : null;
+            folderModalTitle.textContent = mode === 'rename' ? 'Rename Folder' : 'New Folder';
+            folderNameInput.value = folder ? folder.name : '';
+            folderModal.classList.remove('hidden');
+            folderNameInput.focus();
+            folderNameInput.select();
+        }
+
+        function closeFolderModal() {
+            folderModal.classList.add('hidden');
+            renameFolderId = null;
+            if (moveAfterCreate) pendingMoveId = null;
+            moveAfterCreate = false;
+        }
+
+        function saveFolderModal() {
+            const name = folderNameInput.value.trim();
+            if (!name) {
+                folderNameInput.focus();
+                return;
+            }
+            if (folderModalMode === 'rename') {
+                QRStorage.renameFolder(renameFolderId, name);
+            } else {
+                const folder = QRStorage.createFolder(name);
+                if (folder && moveAfterCreate && pendingMoveId) {
+                    QRStorage.moveFavorite(pendingMoveId, folder.id);
+                    collapsedFolders.delete(folder.id);
+                    pendingMoveId = null;
+                }
+            }
+            closeFolderModal();
+            closeMoveModal();
+            renderFavorites();
+        }
+
+        function renderMoveOptions() {
+            const folders = QRStorage.loadFolders();
+            const fav = QRStorage.loadFavorites().find(item => item.id === pendingMoveId);
+            const current = fav && fav.folderId && knownFolderIds().has(fav.folderId) ? fav.folderId : '';
+            if (!pendingMoveFolderId && pendingMoveFolderId !== '') {
+                pendingMoveFolderId = current;
+            }
+            const choices = [{ id: '', name: 'Unsorted' }].concat(folders.map(folder => ({ id: folder.id, name: folder.name })));
+            moveFolderOptions.innerHTML = choices.map(choice => {
+                const selected = choice.id === (pendingMoveFolderId || '');
+                return '<button type="button" data-move-choice="' + escapeHtml(choice.id) + '" ' +
+                    'class="w-full text-left px-3 py-3 rounded-lg border ' +
+                    (selected ? 'border-yellow-400 bg-yellow-400/10 text-white' : 'border-gray-700 bg-gray-900 text-gray-200') + '">' +
+                    '<i class="fas ' + (choice.id ? 'fa-folder' : 'fa-star') + ' mr-2 ' + (selected ? 'text-yellow-400' : 'text-gray-500') + '"></i>' +
+                    escapeHtml(choice.name) +
+                '</button>';
+            }).join('');
+        }
+
+        function openMoveModal(fav) {
+            pendingMoveId = fav.id;
+            const current = fav.folderId && knownFolderIds().has(fav.folderId) ? fav.folderId : '';
+            pendingMoveFolderId = current;
+            moveModalName.textContent = fav.name;
+            renderMoveOptions();
+            moveModal.classList.remove('hidden');
+        }
+
+        function closeMoveModal() {
+            moveModal.classList.add('hidden');
+            if (!moveAfterCreate) pendingMoveId = null;
+            pendingMoveFolderId = null;
+        }
+
+        function saveMoveModal() {
+            if (!pendingMoveId) return;
+            QRStorage.moveFavorite(pendingMoveId, pendingMoveFolderId || null);
+            closeMoveModal();
+            renderFavorites();
+        }
+
+        function closeQRModal() {
+            qrModal.classList.add('hidden');
+            qrModalDisplay.innerHTML = '';
+            qrModalTitle.textContent = '';
+            qrModalText.textContent = '';
+            if (activeQrInstance) {
+                try { activeQrInstance.clear(); } catch (e) {}
+                activeQrInstance = null;
+            }
+        }
+
+        function drawBarcode(fav) {
+            if (typeof JsBarcode !== 'function') {
+                qrModalDisplay.textContent = 'Barcode library failed to load.';
+                return;
+            }
+            const canvas = document.createElement('canvas');
+            const format = fav.barcodeFormat || 'CODE128';
+            const options = {
+                lineColor: '#000000',
+                background: '#ffffff',
+                width: 2,
+                height: 80,
+                displayValue: true,
+                fontSize: 14,
+                margin: 8
+            };
+            try {
+                JsBarcode(canvas, fav.text, Object.assign({ format: format }, options));
+            } catch (e) {
+                if (format === 'CODE128') {
+                    qrModalDisplay.textContent = 'Could not draw this barcode.';
+                    return;
+                }
+                try {
+                    JsBarcode(canvas, fav.text, Object.assign({ format: 'CODE128' }, options));
+                } catch (err) {
+                    qrModalDisplay.textContent = 'Could not draw this barcode.';
+                    return;
+                }
+            }
+            canvas.style.maxWidth = '100%';
+            canvas.style.height = 'auto';
+            qrModalDisplay.appendChild(canvas);
+        }
+
+        function showQRModal(fav) {
+            closeQRModal();
+            qrModalTitle.textContent = fav.name;
+            qrModalText.textContent = fav.text;
+
+            if (fav.kind === 'barcode') {
+                drawBarcode(fav);
+                qrModal.classList.remove('hidden');
+                return;
+            }
+
+            if (typeof QRCode === 'undefined') {
+                alert('QR Code library failed to load. Please restart the app.');
+                return;
+            }
+
+            const size = Math.min(260, window.innerWidth - 112);
+            activeQrInstance = new QRCode(qrModalDisplay, {
+                text: fav.text,
+                width: size,
+                height: size,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            qrModal.classList.remove('hidden');
+        }
+
+        favoritesBoard.addEventListener('click', (e) => {
+            const choice = e.target.closest('[data-move-choice]');
+            if (choice) return;
+            const btn = e.target.closest('button[data-act]');
+            if (!btn || btn.disabled) return;
+            const id = btn.dataset.id;
+            const act = btn.dataset.act;
+            const list = QRStorage.loadFavorites();
+            const folders = QRStorage.loadFolders();
+            const fav = list.find(f => f.id === id);
+            const folder = folders.find(f => f.id === id);
+
+            if (act === 'open' && fav) openExternal(fav.text);
+            else if (act === 'copy' && fav) copyText(fav.text);
+            else if (act === 'qr' && fav) showQRModal(fav);
+            else if (act === 'del' && fav) showDeleteConfirm(fav);
+            else if (act === 'move' && fav) openMoveModal(fav);
+            else if (act === 'folder-toggle' && folder) {
+                if (collapsedFolders.has(folder.id)) collapsedFolders.delete(folder.id);
+                else collapsedFolders.add(folder.id);
+                renderFavorites();
+            } else if (act === 'folder-rename' && folder) openFolderModal('rename', folder);
+            else if (act === 'folder-del' && folder) showDeleteFolder(folder);
+        });
+
+        function endDrag(e) {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            const state = dragState;
+            dragState = null;
+            state.row.classList.remove('is-dragging');
+            if (state.kind === 'fav') {
+                const ids = Array.from(state.list.querySelectorAll('[data-fav-id]')).map(el => el.dataset.favId);
+                QRStorage.setGroupOrder(state.folderId || null, ids);
+            } else {
+                const ids = Array.from(folderSections.querySelectorAll('[data-folder-card]')).map(el => el.dataset.folderCard);
+                QRStorage.setFolderOrder(ids);
+            }
+            renderFavorites();
+        }
+
+        favoritesBoard.addEventListener('pointerdown', (e) => {
+            const handle = e.target.closest('[data-drag-handle]');
+            if (!handle || (e.button !== undefined && e.button !== 0)) return;
+            const kind = handle.dataset.dragHandle;
+            const row = kind === 'folder'
+                ? handle.closest('[data-folder-card]')
+                : handle.closest('[data-fav-id]');
+            if (!row) return;
+            e.preventDefault();
+            handle.setPointerCapture(e.pointerId);
+            const list = kind === 'folder' ? folderSections : row.parentElement;
+            dragState = {
+                pointerId: e.pointerId,
+                kind: kind,
+                row: row,
+                list: list,
+                folderId: list.dataset.folderId || ''
+            };
+            row.classList.add('is-dragging');
+        });
+
+        favoritesBoard.addEventListener('pointermove', (e) => {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            e.preventDefault();
+            if (e.clientY < 72) window.scrollBy(0, -14);
+            else if (e.clientY > window.innerHeight - 72) window.scrollBy(0, 14);
+            const selector = dragState.kind === 'folder' ? '[data-folder-card]' : '[data-fav-id]';
+            const stack = document.elementsFromPoint(e.clientX, e.clientY);
+            const under = stack.find(el => !dragState.row.contains(el));
+            const over = under && under.closest(selector);
+            if (!over || over === dragState.row || over.parentElement !== dragState.list) return;
+            const rect = over.getBoundingClientRect();
+            const before = e.clientY < rect.top + rect.height / 2;
+            dragState.list.insertBefore(dragState.row, before ? over : over.nextSibling);
+        });
+
+        favoritesBoard.addEventListener('pointerup', endDrag);
+        favoritesBoard.addEventListener('pointercancel', endDrag);
+
+        deleteModalCancel.addEventListener('click', closeDeleteConfirm);
+        deleteModalConfirm.addEventListener('click', confirmDelete);
+        deleteModal.addEventListener('click', (e) => {
+            if (e.target === deleteModal) closeDeleteConfirm();
+        });
+
+        qrModalClose.addEventListener('click', closeQRModal);
+        qrModalDone.addEventListener('click', closeQRModal);
+        qrModal.addEventListener('click', (e) => {
+            if (e.target === qrModal) closeQRModal();
+        });
+
+        newFolderBtn.addEventListener('click', () => {
+            moveAfterCreate = false;
+            pendingMoveId = null;
+            openFolderModal('create');
+        });
+        folderModalCancel.addEventListener('click', closeFolderModal);
+        folderModalSave.addEventListener('click', saveFolderModal);
+        folderModal.addEventListener('click', (e) => {
+            if (e.target === folderModal) closeFolderModal();
+        });
+        folderNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveFolderModal();
+            if (e.key === 'Escape') closeFolderModal();
+        });
+
+        moveFolderOptions.addEventListener('click', (e) => {
+            const choice = e.target.closest('[data-move-choice]');
+            if (!choice) return;
+            pendingMoveFolderId = choice.dataset.moveChoice || '';
+            renderMoveOptions();
+        });
+        moveCreateFolderBtn.addEventListener('click', () => {
+            moveAfterCreate = true;
+            moveModal.classList.add('hidden');
+            openFolderModal('create');
+        });
+        moveModalCancel.addEventListener('click', () => {
+            moveAfterCreate = false;
+            closeMoveModal();
+        });
+        moveModalSave.addEventListener('click', saveMoveModal);
+        moveModal.addEventListener('click', (e) => {
+            if (e.target === moveModal) {
+                moveAfterCreate = false;
+                closeMoveModal();
+            }
+        });
+
+        showFavoritesBtn.addEventListener('click', showFavoritesView);
+        backMainBtn.addEventListener('click', showMainView);
+
+        if (location.hash === '#favorites') {
+            showFavoritesView();
+        } else {
+            updateFavoritesCount();
+        }
+    })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(function () {});
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="QR Code">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <title>Scan QR Code</title>
+    <script>
+        var barcodeMode = new URLSearchParams(location.search).get('mode') === 'barcode';
+        if (barcodeMode) document.title = 'Scan Bar Code';
+        document.documentElement.classList.toggle('mode-barcode', barcodeMode);
+        document.write(barcodeMode
+            ? '<script src="js/zxing.min.js"><\/script>'
+            : '<script src="jsQR.js"><\/script>');
+    </script>
+    <script src="js/tailwindcss.js"></script>
+    <link rel="stylesheet" href="css/font-awesome.min.css">
+    <script src="js/qr-storage.js"></script>
+    <style>
+        body { background-color: #111827; }
+        .gradient-bg { background: linear-gradient(135deg, #232526 0%, #8a2be2 100%); }
+        #video { width: 100%; height: 100%; object-fit: cover; }
+        .scan-frame {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 65%;
+            aspect-ratio: 1 / 1;
+            border: 3px solid rgba(255,255,255,0.9);
+            border-radius: 16px;
+            box-shadow: 0 0 0 2000px rgba(0,0,0,0.35);
+        }
+        .barcode-only { display: none; }
+        html.mode-barcode .qr-only { display: none; }
+        html.mode-barcode .barcode-only { display: inline; }
+        html.mode-barcode .scan-frame {
+            width: 86%;
+            height: 30%;
+            aspect-ratio: auto;
+            border-radius: 12px;
+        }
+        html.mode-barcode .scan-frame::after {
+            content: "";
+            position: absolute;
+            left: 7%;
+            right: 7%;
+            top: 50%;
+            height: 2px;
+            margin-top: -1px;
+            background: rgba(74, 222, 128, 0.95);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.9);
+        }
+        html.mode-barcode #camera-wrap {
+            aspect-ratio: 4 / 3;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div class="max-w-2xl mx-auto p-4">
+        <a href="index.html" class="inline-flex items-center gap-2 mb-4 text-gray-300 hover:text-white transition">
+            <i class="fas fa-arrow-left"></i> Home
+        </a>
+
+        <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden mb-6">
+            <div class="gradient-bg p-4">
+                <h2 class="text-xl font-semibold">
+                    <span class="qr-only">Scan QR Code</span>
+                    <span class="barcode-only">Scan Bar Code</span>
+                </h2>
+                <p class="text-gray-300 text-sm mt-1">
+                    <span class="qr-only">Point your camera at a QR code to read it.</span>
+                    <span class="barcode-only">Point your camera at a barcode to read it.</span>
+                </p>
+            </div>
+
+            <div class="p-4">
+                <!-- Camera viewport -->
+                <div id="camera-wrap" class="relative w-full rounded-lg overflow-hidden bg-black" style="aspect-ratio: 1 / 1;">
+                    <video id="video" playsinline muted></video>
+                    <div id="scan-frame" class="scan-frame"></div>
+                </div>
+                <canvas id="scan-canvas" class="hidden"></canvas>
+
+                <div id="scan-status" class="text-center text-gray-400 text-sm mt-3">Starting camera...</div>
+
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                    <button id="start-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition">
+                        ▶️ Start Camera
+                    </button>
+                    <button id="stop-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-lg transition">
+                        ⏹️ Stop
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latest result -->
+        <div id="result-card" class="bg-green-50 bg-opacity-10 border-2 border-green-400 rounded-lg p-4 mb-6 hidden">
+            <h4 class="text-green-400 font-bold mb-2">
+                <span class="qr-only">✅ Scanned Result</span>
+                <span class="barcode-only">✅ Scanned Barcode</span>
+            </h4>
+            <p id="result-format" class="hidden text-green-200 text-xs font-semibold mb-2"></p>
+            <p id="result-text" class="break-words bg-gray-900 rounded p-3 text-sm text-white"></p>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+                <button id="open-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 rounded-lg transition text-sm hidden">
+                    🌐 Open
+                </button>
+                <button id="copy-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-3 rounded-lg transition text-sm">
+                    📋 Copy
+                </button>
+                <button id="favorite-btn" class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-2 px-3 rounded-lg transition text-sm">
+                    ⭐ Favorite
+                </button>
+                <button id="rescan-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-3 rounded-lg transition text-sm">
+                    🔄 Scan Again
+                </button>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="bg-blue-50 bg-opacity-10 border-2 border-blue-400 rounded-lg p-4">
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="text-blue-400 font-bold">🕘 Scan History</h4>
+                <button id="clear-history" class="text-xs text-red-300 hover:text-red-200 transition">Clear all</button>
+            </div>
+            <ul id="history-list" class="space-y-2"></ul>
+            <p id="history-empty" class="text-gray-500 text-sm">No scans yet.</p>
+        </div>
+    </div>
+
+    <!-- Favorite naming modal -->
+    <div id="favorite-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60">
+        <div class="w-full max-w-md bg-gray-800 rounded-xl shadow-xl border border-gray-700 p-5">
+            <h3 class="text-lg font-bold text-yellow-400 mb-1">
+                <i class="fas fa-star mr-1"></i> Save as Favorite
+            </h3>
+            <p class="text-gray-400 text-xs mb-4">Give this scan a name so you can find it quickly on the home screen.</p>
+            <label for="favorite-name" class="block text-sm text-gray-300 mb-2">Name</label>
+            <input id="favorite-name" type="text" maxlength="80"
+                class="w-full p-3 rounded-lg bg-gray-900 text-white border border-gray-600 focus:border-yellow-400 focus:outline-none mb-4"
+                placeholder="e.g. Office WiFi">
+            <p id="favorite-preview" class="text-xs text-gray-500 break-words mb-4 line-clamp-2"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="favorite-cancel" type="button"
+                    class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition">
+                    Cancel
+                </button>
+                <button id="favorite-save" type="button"
+                    class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-2 px-4 rounded-lg transition">
+                    Save Favorite
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const HISTORY_KEY = barcodeMode ? 'barcode_scan_history' : 'qr_scan_history';
+        const scanningMessage = barcodeMode
+            ? 'Scanning... line the barcode up inside the frame.'
+            : 'Scanning... point the camera at a QR code.';
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('scan-canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const scanFrame = document.getElementById('scan-frame');
+        const status = document.getElementById('scan-status');
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const resultCard = document.getElementById('result-card');
+        const resultFormat = document.getElementById('result-format');
+        const resultText = document.getElementById('result-text');
+        const openBtn = document.getElementById('open-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const favoriteBtn = document.getElementById('favorite-btn');
+        const rescanBtn = document.getElementById('rescan-btn');
+        const historyList = document.getElementById('history-list');
+        const historyEmpty = document.getElementById('history-empty');
+        const clearHistoryBtn = document.getElementById('clear-history');
+        const favoriteModal = document.getElementById('favorite-modal');
+        const favoriteNameInput = document.getElementById('favorite-name');
+        const favoritePreview = document.getElementById('favorite-preview');
+        const favoriteSaveBtn = document.getElementById('favorite-save');
+        const favoriteCancelBtn = document.getElementById('favorite-cancel');
+
+        let stream = null;
+        let scanning = false;
+        let rafId = null;
+        let scanTimer = null;
+        let currentResult = null;
+        let pendingFavoriteText = null;
+        let pendingFavoriteFormat = '';
+        let barcodeReader = null;
+        let pendingBarcodeKey = '';
+        let pendingBarcodeAt = 0;
+
+        function isUrl(text) {
+            const t = text.trim();
+            return /^https?:\/\/\S+$/i.test(t) || /^www\.\S+$/i.test(t);
+        }
+
+        function loadHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveHistory(list) {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        }
+
+        function addToHistory(text, formatLabel) {
+            const list = loadHistory();
+            // Avoid logging the exact same value twice in a row.
+            if (list.length && list[0].text === text) return;
+            const entry = { text: text, time: Date.now() };
+            if (formatLabel) entry.format = formatLabel;
+            list.unshift(entry);
+            // Keep the most recent 100 entries.
+            if (list.length > 100) list.length = 100;
+            saveHistory(list);
+            renderHistory();
+        }
+
+        function escapeHtml(s) {
+            return s.replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function openExternal(url) {
+            let target = url.trim();
+            if (/^www\./i.test(target)) target = 'https://' + target;
+            if (window.AndroidBridge && window.AndroidBridge.openInBrowser) {
+                window.AndroidBridge.openInBrowser(target);
+            } else {
+                window.open(target, '_blank');
+            }
+        }
+
+        function copyText(text) {
+            if (window.AndroidBridge && window.AndroidBridge.copyText) {
+                window.AndroidBridge.copyText(text);
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
+        }
+
+        function updateFavoriteButton(text) {
+            if (!text) return;
+            const existing = QRStorage.findFavoriteByText(text);
+            if (existing) {
+                favoriteBtn.textContent = '⭐ ' + existing.name;
+                favoriteBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
+                favoriteBtn.classList.add('bg-yellow-700/60', 'hover:bg-yellow-700/80');
+            } else {
+                favoriteBtn.textContent = '⭐ Favorite';
+                favoriteBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+                favoriteBtn.classList.remove('bg-yellow-700/60', 'hover:bg-yellow-700/80');
+            }
+        }
+
+        function barcodeFormatId(label) {
+            const ids = {
+                'Codabar': 'codabar',
+                'Code 39': 'CODE39',
+                'Code 128': 'CODE128',
+                'EAN-8': 'EAN8',
+                'EAN-13': 'EAN13',
+                'ITF': 'ITF',
+                'UPC-A': 'UPC'
+            };
+            return ids[label] || 'CODE128';
+        }
+
+        function openFavoriteModal(text, formatLabel) {
+            pendingFavoriteText = text;
+            pendingFavoriteFormat = formatLabel || '';
+            const existing = QRStorage.findFavoriteByText(text);
+            favoriteNameInput.value = existing ? existing.name : QRStorage.defaultFavoriteName(text);
+            favoritePreview.textContent = text;
+            favoriteModal.classList.remove('hidden');
+            favoriteNameInput.focus();
+            favoriteNameInput.select();
+        }
+
+        function closeFavoriteModal() {
+            favoriteModal.classList.add('hidden');
+            pendingFavoriteText = null;
+            pendingFavoriteFormat = '';
+        }
+
+        function saveFavoriteFromModal() {
+            if (!pendingFavoriteText) return;
+            const name = favoriteNameInput.value.trim();
+            if (!name) {
+                favoriteNameInput.focus();
+                return;
+            }
+            const savedText = pendingFavoriteText;
+            const savedFormat = pendingFavoriteFormat;
+            QRStorage.addFavorite(name, savedText, barcodeMode ? {
+                kind: 'barcode',
+                barcodeFormat: barcodeFormatId(savedFormat)
+            } : null);
+            closeFavoriteModal();
+            if (currentResult === savedText) {
+                updateFavoriteButton(currentResult);
+            }
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = loadHistory();
+            historyList.innerHTML = '';
+            historyEmpty.style.display = list.length ? 'none' : 'block';
+            list.forEach((entry, idx) => {
+                const li = document.createElement('li');
+                li.className = 'bg-gray-900 rounded p-3 text-sm';
+                const url = isUrl(entry.text);
+                const date = new Date(entry.time).toLocaleString();
+                const fav = QRStorage.findFavoriteByText(entry.text);
+                const favLabel = fav ? '⭐ ' + escapeHtml(fav.name) : '⭐ Favorite';
+                li.innerHTML =
+                    (fav ? '<div class="text-yellow-400 text-xs font-semibold mb-1"><i class="fas fa-star mr-1"></i>' + escapeHtml(fav.name) + '</div>' : '') +
+                    (entry.format ? '<div class="text-green-300 text-xs font-semibold mb-1">' + escapeHtml(entry.format) + '</div>' : '') +
+                    '<div class="break-words text-white mb-2">' + escapeHtml(entry.text) + '</div>' +
+                    '<div class="flex items-center justify-between">' +
+                        '<span class="text-gray-500 text-xs">' + date + '</span>' +
+                        '<span class="flex gap-3">' +
+                            (url ? '<button data-act="open" data-i="' + idx + '" class="text-blue-300 hover:text-blue-200">Open</button>' : '') +
+                            '<button data-act="copy" data-i="' + idx + '" class="text-purple-300 hover:text-purple-200">Copy</button>' +
+                            '<button data-act="fav" data-i="' + idx + '" class="text-yellow-300 hover:text-yellow-200">' + favLabel + '</button>' +
+                            '<button data-act="del" data-i="' + idx + '" class="text-red-300 hover:text-red-200">Delete</button>' +
+                        '</span>' +
+                    '</div>';
+                historyList.appendChild(li);
+            });
+        }
+
+        historyList.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-act]');
+            if (!btn) return;
+            const list = loadHistory();
+            const i = parseInt(btn.dataset.i, 10);
+            const entry = list[i];
+            if (!entry) return;
+            const act = btn.dataset.act;
+            if (act === 'open') openExternal(entry.text);
+            else if (act === 'copy') copyText(entry.text);
+            else if (act === 'fav') openFavoriteModal(entry.text, entry.format || '');
+            else if (act === 'del') {
+                list.splice(i, 1);
+                saveHistory(list);
+                renderHistory();
+            }
+        });
+
+        clearHistoryBtn.addEventListener('click', () => {
+            if (confirm(barcodeMode ? 'Clear all barcode scan history?' : 'Clear all scan history?')) {
+                saveHistory([]);
+                renderHistory();
+            }
+        });
+
+        function showResult(text, formatLabel) {
+            currentResult = text;
+            resultText.textContent = text;
+            if (formatLabel) {
+                resultFormat.textContent = formatLabel;
+                resultFormat.classList.remove('hidden');
+            } else {
+                resultFormat.textContent = '';
+                resultFormat.classList.add('hidden');
+            }
+            openBtn.style.display = isUrl(text) ? 'block' : 'none';
+            status.textContent = formatLabel ? 'Barcode read.' : 'QR code read.';
+            resultCard.classList.remove('hidden');
+            updateFavoriteButton(text);
+            addToHistory(text, formatLabel);
+        }
+
+        favoriteBtn.addEventListener('click', () => {
+            if (currentResult) openFavoriteModal(currentResult, resultFormat.textContent);
+        });
+        favoriteSaveBtn.addEventListener('click', saveFavoriteFromModal);
+        favoriteCancelBtn.addEventListener('click', closeFavoriteModal);
+        favoriteModal.addEventListener('click', (e) => {
+            if (e.target === favoriteModal) closeFavoriteModal();
+        });
+        favoriteNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveFavoriteFromModal();
+            if (e.key === 'Escape') closeFavoriteModal();
+        });
+
+        openBtn.addEventListener('click', () => { if (currentResult) openExternal(currentResult); });
+        copyBtn.addEventListener('click', () => {
+            if (currentResult) {
+                copyText(currentResult);
+                copyBtn.textContent = '✅ Copied!';
+                setTimeout(() => { copyBtn.textContent = '📋 Copy'; }, 1500);
+            }
+        });
+        rescanBtn.addEventListener('click', () => {
+            resultCard.classList.add('hidden');
+            startCamera();
+        });
+
+        // jsQR looks for dark modules on a light field. Flipping its bitmap
+        // after that threshold still misses white-on-black codes, especially
+        // when the camera lifts a dark screen into a low-contrast gray.
+        // Invert the pixels first so the binarizer sees a normal code.
+        function invertPixels(data) {
+            for (let i = 0; i < data.length; i += 4) {
+                data[i] = 255 - data[i];
+                data[i + 1] = 255 - data[i + 1];
+                data[i + 2] = 255 - data[i + 2];
+            }
+        }
+
+        function decodeQr(imageData) {
+            const width = imageData.width;
+            const height = imageData.height;
+            const normal = jsQR(imageData.data, width, height, { inversionAttempts: 'dontInvert' });
+            if (normal) return normal;
+            invertPixels(imageData.data);
+            return jsQR(imageData.data, width, height, { inversionAttempts: 'dontInvert' });
+        }
+
+        function setupBarcodeReader() {
+            if (barcodeReader) return true;
+            if (typeof ZXing === 'undefined' || !ZXing.MultiFormatReader) return false;
+            barcodeReader = new ZXing.MultiFormatReader();
+            const hints = new Map();
+            const formats = ZXing.BarcodeFormat;
+            hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+                formats.CODABAR,
+                formats.CODE_39,
+                formats.CODE_93,
+                formats.CODE_128,
+                formats.EAN_8,
+                formats.EAN_13,
+                formats.ITF,
+                formats.UPC_A,
+                formats.UPC_E
+            ]);
+            barcodeReader.setHints(hints);
+            return true;
+        }
+
+        function formatLabel(format) {
+            const raw = ZXing.BarcodeFormat[format] || '';
+            const names = {
+                CODABAR: 'Codabar',
+                CODE_39: 'Code 39',
+                CODE_93: 'Code 93',
+                CODE_128: 'Code 128',
+                EAN_8: 'EAN-8',
+                EAN_13: 'EAN-13',
+                ITF: 'ITF',
+                UPC_A: 'UPC-A',
+                UPC_E: 'UPC-E'
+            };
+            return names[raw] || '';
+        }
+
+        function readBarcode(source, Binarizer) {
+            try {
+                const result = barcodeReader.decode(new ZXing.BinaryBitmap(new Binarizer(source)));
+                const text = result && result.getText ? result.getText() : '';
+                const format = result && result.getBarcodeFormat ? result.getBarcodeFormat() : null;
+                barcodeReader.reset();
+                if (!text) return null;
+                return { text: text, format: formatLabel(format) };
+            } catch (e) {
+                try { barcodeReader.reset(); } catch (err) {}
+                return null;
+            }
+        }
+
+        // Crop to the on-screen frame. A short wide strip is enough for a
+        // 1D barcode and keeps each decode fast enough for a live preview.
+        function captureScanRegion() {
+            const videoW = video.videoWidth;
+            const videoH = video.videoHeight;
+            if (!videoW || !videoH) return false;
+            const view = video.getBoundingClientRect();
+            const frame = scanFrame.getBoundingClientRect();
+            if (!view.width || !view.height || !frame.width || !frame.height) return false;
+            const scale = Math.max(view.width / videoW, view.height / videoH);
+            const offsetX = (videoW * scale - view.width) / 2;
+            const offsetY = (videoH * scale - view.height) / 2;
+            let sx = (frame.left - view.left + offsetX) / scale;
+            let sy = (frame.top - view.top + offsetY) / scale;
+            let sw = frame.width / scale;
+            let sh = frame.height / scale;
+            const padX = sw * 0.04;
+            const padY = sh * 0.45;
+            sx = Math.max(0, sx - padX);
+            sy = Math.max(0, sy - padY);
+            sw = Math.min(videoW - sx, sw + padX * 2);
+            sh = Math.min(videoH - sy, sh + padY * 2);
+            if (sw < 20 || sh < 20) return false;
+            const outW = Math.min(960, Math.max(320, Math.round(sw)));
+            const outH = Math.max(64, Math.round(sh * (outW / sw)));
+            canvas.width = outW;
+            canvas.height = outH;
+            ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH);
+            return true;
+        }
+
+        let invertPass = false;
+
+        function decodeBarcode() {
+            const source = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
+            const found = readBarcode(source, ZXing.HybridBinarizer)
+                || readBarcode(source, ZXing.GlobalHistogramBinarizer);
+            if (found) return found;
+            invertPass = !invertPass;
+            if (!invertPass) return null;
+            let inverted = null;
+            try { inverted = source.invert(); } catch (e) { return null; }
+            return readBarcode(inverted, ZXing.GlobalHistogramBinarizer)
+                || readBarcode(inverted, ZXing.HybridBinarizer);
+        }
+
+        function confirmedBarcode(found) {
+            const key = found.format + '\n' + found.text;
+            const now = Date.now();
+            if (key === pendingBarcodeKey && now - pendingBarcodeAt < 1500) {
+                pendingBarcodeKey = '';
+                return true;
+            }
+            pendingBarcodeKey = key;
+            pendingBarcodeAt = now;
+            return false;
+        }
+
+        function tick() {
+            if (!scanning) return;
+            if (barcodeMode) {
+                scanBarcodeFrame();
+                return;
+            }
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = decodeQr(imageData);
+                if (code && code.data) {
+                    stopCamera();
+                    showResult(code.data);
+                    return;
+                }
+            }
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function scanBarcodeFrame() {
+            if (!scanning) return;
+            let found = null;
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                try {
+                    if (captureScanRegion()) found = decodeBarcode();
+                } catch (e) {}
+            }
+            if (!scanning) return;
+            if (found && confirmedBarcode(found)) {
+                stopCamera();
+                showResult(found.text, found.format);
+                return;
+            }
+            scanTimer = setTimeout(tick, 40);
+        }
+
+        async function startCamera() {
+            stopCamera();
+            status.textContent = 'Starting camera...';
+            if (barcodeMode && !setupBarcodeReader()) {
+                status.textContent = 'Barcode scanner failed to load.';
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                status.textContent = 'Camera not available on this device.';
+                return;
+            }
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' },
+                    audio: false
+                });
+                video.srcObject = stream;
+                await video.play();
+                scanning = true;
+                pendingBarcodeKey = '';
+                status.textContent = scanningMessage;
+                rafId = requestAnimationFrame(tick);
+            } catch (err) {
+                status.textContent = 'Could not access camera: ' + (err && err.message ? err.message : err) +
+                    '. Please allow camera permission and try again.';
+            }
+        }
+
+        function stopCamera() {
+            scanning = false;
+            pendingBarcodeKey = '';
+            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+            if (stream) {
+                stream.getTracks().forEach(t => t.stop());
+                stream = null;
+            }
+            if (video) video.srcObject = null;
+        }
+
+        startBtn.addEventListener('click', startCamera);
+        stopBtn.addEventListener('click', () => {
+            stopCamera();
+            status.textContent = 'Camera stopped.';
+        });
+
+        window.addEventListener('pagehide', stopCamera);
+        window.addEventListener('beforeunload', stopCamera);
+
+        renderHistory();
+        startCamera();
+    })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(function () {});
+        }
+    </script>
+</body>
+</html>

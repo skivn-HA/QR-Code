@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="QR Code">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <title>QR Code Generator</title>
+    <script src="js/tailwindcss.js"></script>
+    <link rel="stylesheet" href="css/font-awesome.min.css">
+    <script src="js/qrcode.min.js"></script>
+    <script src="jsQR.js"></script>
+    <script src="js/qr-storage.js"></script>
+    <script src="js/logo-data.js"></script>
+    <style>
+        body {
+            background-color: #111827;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #232526 0%, #8a2be2 100%);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div class="max-w-3xl mx-auto p-4">
+        <a href="index.html" class="inline-flex items-center gap-2 mb-4 text-gray-300 hover:text-white transition">
+            <i class="fas fa-arrow-left"></i> Home
+        </a>
+        <div id="qr-code">
+            <!-- QR Code Generator -->
+            <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden mb-8">
+                <div class="gradient-bg p-4 text-white">
+                    <h2 class="text-xl font-semibold">QR Code Generator</h2>
+                    <p class="text-gray-300 text-sm mt-1">🔒 Private & Secure - Generate QR codes locally on your device. Your data never leaves your device.</p>
+                </div>
+                <div class="p-6">
+                    <!-- Quick Templates -->
+                    <div class="mb-6">
+                        <div class="bg-yellow-50 bg-opacity-10 border-2 border-yellow-400 rounded-lg p-3">
+                            <h4 class="text-yellow-400 font-bold mb-2 text-sm">⚡ Quick Templates</h4>
+
+                            <!-- Communication -->
+                            <div class="mb-2">
+                                <h5 class="text-blue-300 font-semibold text-sm mb-1">📞 Communication</h5>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-1">
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="phone"><i class="fa-solid fa-phone fa-fw mr-1 text-green-400"></i> Phone</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="sms"><i class="fa-solid fa-comment-sms fa-fw mr-1 text-blue-400"></i> SMS</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="email"><i class="fa-solid fa-envelope fa-fw mr-1 text-gray-200"></i> Email</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="whatsapp"><i class="fa-brands fa-whatsapp fa-fw mr-1 text-green-400"></i> WhatsApp</button>
+                                </div>
+                            </div>
+
+                            <!-- Cryptocurrency -->
+                            <div class="mb-2">
+                                <h5 class="text-orange-300 font-semibold text-sm mb-1">₿ Cryptocurrency</h5>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-1">
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="bitcoin"><i class="fa-brands fa-bitcoin fa-fw mr-1 text-orange-400"></i> Bitcoin</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="ethereum"><i class="fa-brands fa-ethereum fa-fw mr-1 text-indigo-300"></i> Ethereum</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="lightning"><i class="fa-solid fa-bolt fa-fw mr-1 text-yellow-400"></i> Lightning</button>
+                                </div>
+                            </div>
+
+                            <!-- Social Media -->
+                            <div class="mb-2">
+                                <h5 class="text-purple-300 font-semibold text-sm mb-1">📱 Social Media</h5>
+                                <div class="grid grid-cols-2 md:grid-cols-5 gap-1">
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="facebook"><i class="fa-brands fa-facebook fa-fw mr-1 text-blue-500"></i> Facebook</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="instagram"><i class="fa-brands fa-instagram fa-fw mr-1 text-pink-400"></i> Instagram</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="twitter"><i class="fa-brands fa-x-twitter fa-fw mr-1 text-white"></i> X</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="youtube"><i class="fa-brands fa-youtube fa-fw mr-1 text-red-500"></i> YouTube</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="linkedin"><i class="fa-brands fa-linkedin fa-fw mr-1 text-blue-400"></i> LinkedIn</button>
+                                </div>
+                            </div>
+
+                            <!-- Business -->
+                            <div>
+                                <h5 class="text-green-300 font-semibold text-sm mb-1">💼 Business</h5>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-1">
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="vcard"><i class="fa-solid fa-address-card fa-fw mr-1 text-green-300"></i> vCard</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="location"><i class="fa-solid fa-location-dot fa-fw mr-1 text-red-400"></i> Location</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="wifi"><i class="fa-solid fa-wifi fa-fw mr-1 text-blue-300"></i> WiFi</button>
+                                    <button class="qr-template text-left px-2 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-white transition text-sm" data-template="url"><i class="fa-solid fa-globe fa-fw mr-1 text-cyan-300"></i> URL</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Input Section -->
+                    <div class="mb-6">
+                        <div class="bg-blue-50 bg-opacity-10 border-2 border-blue-400 rounded-lg p-4 mb-4">
+                            <h4 class="text-blue-400 font-bold mb-3">📱 QR Code Input</h4>
+                            <div class="mb-4">
+                                <label for="qr-input" class="block text-sm font-medium text-gray-300 mb-2">Enter text, URL, or data:</label>
+                                <textarea
+                                    id="qr-input"
+                                    class="w-full p-3 rounded-lg bg-gray-700 text-white border border-gray-600 focus:border-blue-400 focus:outline-none resize-vertical"
+                                    rows="4"
+                                    placeholder="Enter text, URL, Bitcoin address, or any data to generate QR code..."
+                                ></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label for="qr-size" class="block text-sm font-medium text-gray-300 mb-2">Size (pixels):</label>
+                                    <select id="qr-size" class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-400 focus:outline-none">
+                                        <option value="50">50x50</option>
+                                        <option value="100">100x100</option>
+                                        <option value="200">200x200</option>
+                                        <option value="300" selected>300x300</option>
+                                        <option value="400">400x400</option>
+                                        <option value="500">500x500</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="qr-error-correction" class="block text-sm font-medium text-gray-300 mb-2">Error Correction:</label>
+                                    <select id="qr-error-correction" class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-400 focus:outline-none">
+                                        <option value="L">Low (~7%)</option>
+                                        <option value="M" selected>Medium (~15%)</option>
+                                        <option value="Q">Quartile (~25%)</option>
+                                        <option value="H">High (~30%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="qr-logo" class="block text-sm font-medium text-gray-300 mb-2">
+                                    Logo (optional): <span id="template-logo-indicator" class="text-green-400 text-xs ml-2" style="display:none;">✓ Template logo active</span>
+                                </label>
+                                <input
+                                    type="file"
+                                    id="qr-logo"
+                                    accept="image/*"
+                                    class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-blue-400 focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
+                                />
+                                <p class="text-xs text-gray-400 mt-1">💡 Use error correction H (High) when adding a logo for best results</p>
+                            </div>
+                            <button
+                                id="generate-qr"
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300"
+                            >
+                                🔄 Generate QR Code
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Create Code from Image -->
+                    <div class="mb-6">
+                        <div class="bg-purple-50 bg-opacity-10 border-2 border-purple-400 rounded-lg p-4">
+                            <h4 class="text-purple-400 font-bold mb-2">🖼️ Create Code from Image</h4>
+                            <p class="text-gray-400 text-sm mb-3">Choose a photo or image from your phone. If it contains a QR code, that code is read on your device and a new QR code is created from it.</p>
+                            <div class="mb-3">
+                                <label for="qr-from-image" class="block text-sm font-medium text-gray-300 mb-2">Photo or image:</label>
+                                <input
+                                    type="file"
+                                    id="qr-from-image"
+                                    accept="image/*"
+                                    class="w-full p-2 rounded bg-gray-700 text-white border border-gray-600 focus:border-purple-400 focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700"
+                                />
+                            </div>
+                            <div id="from-image-preview-wrap" class="hidden text-center mb-3">
+                                <img id="from-image-preview" alt="Selected image" class="max-h-48 mx-auto rounded-lg border border-gray-600">
+                            </div>
+                            <p id="from-image-status" class="text-sm text-gray-400 mb-3"></p>
+                            <button
+                                id="read-image-qr"
+                                type="button"
+                                class="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-bold py-3 px-4 rounded-lg transition duration-300"
+                            >
+                                📷 Read Image &amp; Create QR Code
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Display Section -->
+                    <div class="mb-6">
+                        <div class="bg-green-50 bg-opacity-10 border-2 border-green-400 rounded-lg p-4">
+                            <h4 class="text-green-400 font-bold mb-3">📸 Generated QR Code</h4>
+                            <div id="qr-code-container" class="text-center">
+                                <div id="qr-placeholder" class="bg-gray-700 rounded-lg p-8 text-gray-400">
+                                    <i class="fas fa-qrcode text-6xl mb-4"></i>
+                                    <p>Your QR code will appear here</p>
+                                    <p class="text-sm">Enter text above and click "Generate QR Code"</p>
+                                </div>
+                                <canvas id="qr-canvas" class="mx-auto border-4 border-white rounded-lg shadow-lg" style="display: none;"></canvas>
+                            </div>
+                            <div id="qr-actions" class="mt-4 grid grid-cols-3 gap-2" style="display: none;">
+                                <button
+                                    id="download-qr"
+                                    class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-3 rounded-lg transition duration-300 text-sm"
+                                >
+                                    💾 Download
+                                </button>
+                                <button
+                                    id="copy-qr"
+                                    class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-3 rounded-lg transition duration-300 text-sm"
+                                >
+                                    📋 Copy
+                                </button>
+                                <button
+                                    id="favorite-qr"
+                                    class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-3 rounded-lg transition duration-300 text-sm"
+                                >
+                                    ⭐ Favorite
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Favorite naming modal -->
+    <div id="favorite-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/60">
+        <div class="w-full max-w-md bg-gray-800 rounded-xl shadow-xl border border-gray-700 p-5">
+            <h3 class="text-lg font-bold text-yellow-400 mb-1">
+                <i class="fas fa-star mr-1"></i> Save as Favorite
+            </h3>
+            <p class="text-gray-400 text-xs mb-4">Give this QR code a name to find it on the home screen.</p>
+            <label for="favorite-name" class="block text-sm text-gray-300 mb-2">Name</label>
+            <input id="favorite-name" type="text" maxlength="80"
+                class="w-full p-3 rounded-lg bg-gray-900 text-white border border-gray-600 focus:border-yellow-400 focus:outline-none mb-4"
+                placeholder="e.g. My website link">
+            <p id="favorite-preview" class="text-xs text-gray-500 break-words mb-4 line-clamp-3"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="favorite-cancel" type="button"
+                    class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition">
+                    Cancel
+                </button>
+                <button id="favorite-save" type="button"
+                    class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-2 px-4 rounded-lg transition">
+                    Save Favorite
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        // Load the bundled QRCode library, then wire up the generator.
+        function initQRGenerator() {
+            if (typeof QRCode === 'undefined') {
+                console.error('QR Code library failed to load.');
+                alert('Unable to load QR Code library. Please restart the app.');
+                return;
+            }
+            setupQRGeneratorWithDOM();
+        }
+
+        // Setup using DOM-based library (QRCode object)
+        function setupQRGeneratorWithDOM() {
+            const qrInput = document.getElementById('qr-input');
+            const qrSize = document.getElementById('qr-size');
+            const qrErrorCorrection = document.getElementById('qr-error-correction');
+            const qrLogo = document.getElementById('qr-logo');
+            const qrPlaceholder = document.getElementById('qr-placeholder');
+            const qrCanvas = document.getElementById('qr-canvas');
+            const qrActions = document.getElementById('qr-actions');
+            const generateBtn = document.getElementById('generate-qr');
+            const downloadBtn = document.getElementById('download-qr');
+            const copyBtn = document.getElementById('copy-qr');
+            const favoriteBtn = document.getElementById('favorite-qr');
+            const qrContainer = document.getElementById('qr-code-container');
+            const favoriteModal = document.getElementById('favorite-modal');
+            const favoriteNameInput = document.getElementById('favorite-name');
+            const favoritePreview = document.getElementById('favorite-preview');
+            const favoriteSaveBtn = document.getElementById('favorite-save');
+            const favoriteCancelBtn = document.getElementById('favorite-cancel');
+
+            let qrcode = null;
+            let currentLogoUrl = null;
+            let currentLogoDataUrl = null;
+            let currentGeneratedText = null;
+
+            function generateQRCode() {
+                const text = qrInput.value.trim();
+
+                if (!text) {
+                    alert('Please enter some text to generate a QR code');
+                    return;
+                }
+
+                const size = parseInt(qrSize.value);
+                const errorCorrectionLevel = qrErrorCorrection.value;
+                currentGeneratedText = text;
+                currentLogoDataUrl = null;
+
+                // Map error correction level to QRCode library constants
+                const correctionLevelMap = {
+                    'L': QRCode.CorrectLevel.L,
+                    'M': QRCode.CorrectLevel.M,
+                    'Q': QRCode.CorrectLevel.Q,
+                    'H': QRCode.CorrectLevel.H
+                };
+
+                // Clear previous QR code
+                if (qrcode) {
+                    qrcode.clear();
+                }
+
+                qrPlaceholder.style.display = 'none';
+                qrCanvas.style.display = 'none';
+
+                // Create a temporary div for QR code
+                const tempDiv = document.createElement('div');
+                tempDiv.id = 'qr-temp';
+                tempDiv.style.display = 'none';
+                qrContainer.appendChild(tempDiv);
+
+                console.log('Generating QR with error correction:', errorCorrectionLevel);
+
+                // Generate QR code using QRCode library
+                qrcode = new QRCode(tempDiv, {
+                    text: text,
+                    width: size,
+                    height: size,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: correctionLevelMap[errorCorrectionLevel] || QRCode.CorrectLevel.M
+                });
+
+                // Wait for image to be created, then draw to canvas
+                setTimeout(() => {
+                    const img = tempDiv.querySelector('img');
+                    const canvasEl = tempDiv.querySelector('canvas');
+                    const ctx = qrCanvas.getContext('2d');
+                    qrCanvas.width = size;
+                    qrCanvas.height = size;
+
+                    function finishUp() {
+                        function drawLogoFromDataUrl(dataUrl) {
+                            return new Promise(function(resolve) {
+                                const logoImg = new Image();
+                                logoImg.onload = function() {
+                                    const logoSize = size * 0.2;
+                                    const logoX = (size - logoSize) / 2;
+                                    const logoY = (size - logoSize) / 2;
+                                    const pad = Math.max(4, size * 0.015);
+
+                                    ctx.fillStyle = '#ffffff';
+                                    ctx.beginPath();
+                                    ctx.arc(size / 2, size / 2, logoSize / 2 + pad, 0, 2 * Math.PI);
+                                    ctx.fill();
+
+                                    ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+                                    currentLogoDataUrl = dataUrl;
+                                    resolve(true);
+                                };
+                                logoImg.onerror = function() {
+                                    console.warn('Failed to draw logo from data URL');
+                                    resolve(false);
+                                };
+                                logoImg.src = dataUrl;
+                            });
+                        }
+
+                        function toDrawableDataUrl(logoSrc) {
+                            return new Promise(function(resolve) {
+                                if (!logoSrc) {
+                                    resolve(null);
+                                    return;
+                                }
+                                if (/^data:/i.test(logoSrc)) {
+                                    resolve(logoSrc);
+                                    return;
+                                }
+
+                                // Native bridge — reads bundled assets reliably in Android WebView.
+                                if (window.AndroidBridge && window.AndroidBridge.getAssetDataUrl) {
+                                    try {
+                                        const assetPath = logoSrc.replace(/^\/+/, '');
+                                        const dataUrl = window.AndroidBridge.getAssetDataUrl(assetPath);
+                                        if (dataUrl) {
+                                            resolve(dataUrl);
+                                            return;
+                                        }
+                                    } catch (e) {
+                                        console.warn('getAssetDataUrl failed:', e);
+                                    }
+                                }
+
+                                // Browser fallback
+                                const xhr = new XMLHttpRequest();
+                                xhr.open('GET', logoSrc, true);
+                                xhr.responseType = 'blob';
+                                xhr.onload = function() {
+                                    if ((xhr.status === 200 || xhr.status === 0) && xhr.response) {
+                                        const reader = new FileReader();
+                                        reader.onload = function() { resolve(reader.result); };
+                                        reader.onerror = function() { loadViaImageRasterize(logoSrc, resolve); };
+                                        reader.readAsDataURL(xhr.response);
+                                    } else {
+                                        loadViaImageRasterize(logoSrc, resolve);
+                                    }
+                                };
+                                xhr.onerror = function() { loadViaImageRasterize(logoSrc, resolve); };
+                                xhr.send();
+                            });
+
+                            function loadViaImageRasterize(logoSrc, resolve) {
+                                const img = new Image();
+                                img.onload = function() {
+                                    try {
+                                        const c = document.createElement('canvas');
+                                        const w = img.naturalWidth || img.width || 64;
+                                        const h = img.naturalHeight || img.height || 64;
+                                        c.width = w;
+                                        c.height = h;
+                                        c.getContext('2d').drawImage(img, 0, 0);
+                                        resolve(c.toDataURL('image/png'));
+                                    } catch (e) {
+                                        resolve(null);
+                                    }
+                                };
+                                img.onerror = function() { resolve(null); };
+                                img.src = logoSrc;
+                            }
+                        }
+
+                        function addLogoToQR(logoSrc) {
+                            return toDrawableDataUrl(logoSrc).then(function(dataUrl) {
+                                if (!dataUrl) {
+                                    console.warn('Could not resolve logo:', logoSrc);
+                                    return false;
+                                }
+                                return drawLogoFromDataUrl(dataUrl);
+                            });
+                        }
+
+                        function readUploadedLogo() {
+                            return new Promise(function(resolve) {
+                                if (!qrLogo.files || !qrLogo.files[0]) {
+                                    resolve(null);
+                                    return;
+                                }
+                                const reader = new FileReader();
+                                reader.onload = function(e) { resolve(e.target.result); };
+                                reader.onerror = function() { resolve(null); };
+                                reader.readAsDataURL(qrLogo.files[0]);
+                            });
+                        }
+
+                        function revealQR() {
+                            qrCanvas.style.display = 'block';
+                            qrActions.style.display = 'grid';
+                            updateFavoriteButton();
+                            console.log('QR Code generated successfully (DOM)');
+                        }
+
+                        readUploadedLogo().then(function(uploadedLogo) {
+                            const logoSrc = uploadedLogo || currentLogoUrl || null;
+                            if (logoSrc) {
+                                return addLogoToQR(logoSrc);
+                            }
+                            return Promise.resolve(false);
+                        }).then(revealQR);
+                    }
+
+                    if (img && img.complete && img.naturalWidth) {
+                        ctx.drawImage(img, 0, 0, size, size);
+                        if (tempDiv.parentNode) qrContainer.removeChild(tempDiv);
+                        finishUp();
+                    } else if (canvasEl) {
+                        ctx.drawImage(canvasEl, 0, 0, size, size);
+                        if (tempDiv.parentNode) qrContainer.removeChild(tempDiv);
+                        finishUp();
+                    } else if (img) {
+                        img.onload = function() {
+                            ctx.drawImage(img, 0, 0, size, size);
+                            if (tempDiv.parentNode) qrContainer.removeChild(tempDiv);
+                            finishUp();
+                        };
+                    } else {
+                        console.error('QR code image not loaded or not found in tempDiv.');
+                        alert('Failed to generate QR code image. Please try again.');
+                        if (tempDiv.parentNode) {
+                            qrContainer.removeChild(tempDiv);
+                        }
+                        qrPlaceholder.style.display = 'block';
+                    }
+                }, 300);
+            }
+
+            // Build a copy of the QR canvas with a white border baked into the
+            // pixels, so the saved/copied image keeps the frame shown on screen
+            // (the on-screen frame is a CSS border and isn't part of the image).
+            function buildExportCanvas() {
+                const border = Math.max(6, Math.round(qrCanvas.width * 0.025));
+                const out = document.createElement('canvas');
+                out.width = qrCanvas.width + border * 2;
+                out.height = qrCanvas.height + border * 2;
+                const octx = out.getContext('2d');
+                octx.fillStyle = '#ffffff';
+                octx.fillRect(0, 0, out.width, out.height);
+                octx.drawImage(qrCanvas, border, border);
+                return out;
+            }
+
+            function getExportDataUrl() {
+                try {
+                    if (!qrCanvas.width || !qrCanvas.height) {
+                        throw new Error('QR code is not ready');
+                    }
+                    return buildExportCanvas().toDataURL('image/png');
+                } catch (err) {
+                    console.error('Export failed:', err);
+                    alert('Could not export the QR code. Please generate it again.');
+                    return null;
+                }
+            }
+
+            // Download function
+            function downloadQRCode() {
+                const dataUrl = getExportDataUrl();
+                if (!dataUrl) return;
+                // When running inside the Android app, hand the image to the
+                // native bridge so it gets saved to the phone's Downloads folder.
+                if (window.AndroidBridge && window.AndroidBridge.saveImage) {
+                    window.AndroidBridge.saveImage(dataUrl);
+                    downloadBtn.textContent = '✅ Saved!';
+                    setTimeout(function() { downloadBtn.innerHTML = '💾 Download'; }, 2000);
+                    return;
+                }
+                const link = document.createElement('a');
+                link.download = 'qrcode.png';
+                link.href = dataUrl;
+                link.click();
+            }
+
+            // Copy function
+            async function copyQRCode() {
+                const dataUrl = getExportDataUrl();
+                if (!dataUrl) return;
+                // Native Android copy (the WebView's clipboard API is unavailable
+                // on file:// pages, so route through the bridge instead).
+                if (window.AndroidBridge && window.AndroidBridge.copyImage) {
+                    window.AndroidBridge.copyImage(dataUrl);
+                    copyBtn.textContent = '✅ Copied!';
+                    setTimeout(function() { copyBtn.innerHTML = '📋 Copy'; }, 2000);
+                    return;
+                }
+                try {
+                    const exportCanvas = buildExportCanvas();
+                    exportCanvas.toBlob(async function(blob) {
+                        const item = new ClipboardItem({ 'image/png': blob });
+                        await navigator.clipboard.write([item]);
+                        copyBtn.textContent = '✅ Copied!';
+                        setTimeout(function() { copyBtn.innerHTML = '📋 Copy'; }, 2000);
+                    });
+                } catch (err) {
+                    alert('Copy to clipboard not supported in this browser');
+                }
+            }
+
+            function updateFavoriteButton() {
+                if (!currentGeneratedText) return;
+                const existing = QRStorage.findFavoriteByText(currentGeneratedText);
+                if (existing) {
+                    favoriteBtn.textContent = '⭐ Saved';
+                    favoriteBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
+                    favoriteBtn.classList.add('bg-yellow-700/60', 'hover:bg-yellow-700/80');
+                } else {
+                    favoriteBtn.innerHTML = '⭐ Favorite';
+                    favoriteBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+                    favoriteBtn.classList.remove('bg-yellow-700/60', 'hover:bg-yellow-700/80');
+                }
+            }
+
+            function openFavoriteModal() {
+                if (!currentGeneratedText) return;
+                const existing = QRStorage.findFavoriteByText(currentGeneratedText);
+                favoriteNameInput.value = existing
+                    ? existing.name
+                    : QRStorage.defaultFavoriteName(currentGeneratedText);
+                favoritePreview.textContent = currentGeneratedText;
+                favoriteModal.classList.remove('hidden');
+                favoriteNameInput.focus();
+                favoriteNameInput.select();
+            }
+
+            function closeFavoriteModal() {
+                favoriteModal.classList.add('hidden');
+            }
+
+            function saveFavoriteFromModal() {
+                if (!currentGeneratedText) return;
+                const name = favoriteNameInput.value.trim();
+                if (!name) {
+                    favoriteNameInput.focus();
+                    return;
+                }
+                QRStorage.addFavorite(name, currentGeneratedText);
+                closeFavoriteModal();
+                updateFavoriteButton();
+            }
+
+            // Templates with logos
+            function loadTemplate(templateType) {
+                const templates = {
+                    // Communication
+                    phone: 'tel:+1234567890',
+                    sms: 'sms:+1234567890?body=Hello!',
+                    email: 'mailto:someone@example.com?subject=Hello&body=Message',
+                    whatsapp: 'https://wa.me/1234567890?text=Hello',
+                    // Cryptocurrency
+                    bitcoin: 'bitcoin:bc1qww9xwn9n6lm6tn5alm4tvgg7ch5yr8f98m2khe?amount=0.001',
+                    ethereum: 'ethereum:0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb',
+                    lightning: 'lightning:lnbc1000n1p0example',
+                    // Social Media
+                    facebook: 'https://facebook.com/username',
+                    instagram: 'https://instagram.com/username',
+                    twitter: 'https://x.com/username',
+                    youtube: 'https://youtube.com/@username',
+                    linkedin: 'https://linkedin.com/in/username',
+                    // Business
+                    vcard: 'BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nTEL:+1234567890\nEMAIL:john@example.com\nEND:VCARD',
+                    location: 'geo:37.7749,-122.4194',
+                    wifi: 'WIFI:T:WPA;S:YourNetworkName;P:YourPassword;H:false;;',
+                    url: 'https://example.com'
+                };
+
+                // Logo data for each template (embedded in js/logo-data.js for browser; asset paths as fallback)
+                const logos = window.QRLogoData || {
+                    phone: 'images/logos/phone.png',
+                    sms: 'images/logos/sms.png',
+                    email: 'images/logos/email.png',
+                    whatsapp: 'images/logos/whatsapp.png',
+                    bitcoin: 'images/logos/bitcoin.png',
+                    ethereum: 'images/logos/ethereum.png',
+                    lightning: 'images/logos/lightning.svg',
+                    facebook: 'images/logos/facebook.png',
+                    instagram: 'images/logos/instagram.png',
+                    twitter: 'images/logos/twitter.png',
+                    youtube: 'images/logos/youtube.png',
+                    linkedin: 'images/logos/linkedin.png',
+                    vcard: 'images/logos/vcard.png',
+                    location: 'images/logos/location.png',
+                    wifi: 'images/logos/wifi.png',
+                    url: 'images/logos/url.png'
+                };
+
+                qrInput.value = templates[templateType] || '';
+                currentLogoUrl = logos[templateType] || null;
+
+                // Update error correction to H for better logo support
+                if (currentLogoUrl && qrErrorCorrection) {
+                    qrErrorCorrection.value = 'H';
+                }
+
+                // Show/hide template logo indicator
+                const indicator = document.getElementById('template-logo-indicator');
+                if (indicator) {
+                    indicator.style.display = currentLogoUrl ? 'inline' : 'none';
+                }
+
+                console.log('Template loaded:', templateType, 'Logo:', currentLogoUrl);
+            }
+
+            // Clear template logo if the user uploads their own
+            qrLogo.addEventListener('change', function() {
+                if (qrLogo.files && qrLogo.files[0]) {
+                    currentLogoUrl = null;
+                    const indicator = document.getElementById('template-logo-indicator');
+                    if (indicator) indicator.style.display = 'none';
+                }
+            });
+
+            const fromImageInput = document.getElementById('qr-from-image');
+            const fromImagePreviewWrap = document.getElementById('from-image-preview-wrap');
+            const fromImagePreview = document.getElementById('from-image-preview');
+            const fromImageStatus = document.getElementById('from-image-status');
+            const readImageBtn = document.getElementById('read-image-qr');
+            const readImageLabel = '📷 Read Image & Create QR Code';
+            let previewObjectUrl = null;
+            let readingImage = false;
+
+            function setImageStatus(message, kind) {
+                fromImageStatus.textContent = message;
+                fromImageStatus.className = 'text-sm mb-3 ' + (
+                    kind === 'ok' ? 'text-green-400' :
+                    kind === 'error' ? 'text-red-300' :
+                    'text-gray-400'
+                );
+            }
+
+            function showImagePreview(file) {
+                if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = URL.createObjectURL(file);
+                fromImagePreview.src = previewObjectUrl;
+                fromImagePreviewWrap.classList.remove('hidden');
+            }
+
+            function loadImageFromFile(file) {
+                return new Promise(function(resolve, reject) {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = function() {
+                        URL.revokeObjectURL(url);
+                        resolve(img);
+                    };
+                    img.onerror = function() {
+                        URL.revokeObjectURL(url);
+                        reject(new Error('image load failed'));
+                    };
+                    img.src = url;
+                });
+            }
+
+            function shortenText(text) {
+                const oneLine = text.replace(/\s+/g, ' ').trim();
+                return oneLine.length > 120 ? oneLine.slice(0, 117) + '...' : oneLine;
+            }
+
+            function readWithBarcodeDetector(img) {
+                if (typeof BarcodeDetector === 'undefined') return Promise.resolve(null);
+                return Promise.resolve().then(function() {
+                    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+                    return detector.detect(img);
+                }).then(function(codes) {
+                    if (codes && codes.length && codes[0].rawValue) return codes[0].rawValue;
+                    return null;
+                }).catch(function(err) {
+                    console.warn('BarcodeDetector unavailable:', err);
+                    return null;
+                });
+            }
+
+            function decodeRegion(img, sx, sy, sw, sh, dw, dh, enhance) {
+                const canvas = document.createElement('canvas');
+                canvas.width = dw;
+                canvas.height = dh;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+                const imageData = ctx.getImageData(0, 0, dw, dh);
+                if (enhance) {
+                    const d = imageData.data;
+                    let min = 255;
+                    let max = 0;
+                    for (let i = 0; i < d.length; i += 16) {
+                        const y = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0;
+                        if (y < min) min = y;
+                        if (y > max) max = y;
+                    }
+                    const range = Math.max(1, max - min);
+                    for (let i = 0; i < d.length; i += 4) {
+                        const y = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+                        const v = Math.max(0, Math.min(255, ((y - min) * 255) / range));
+                        d[i] = d[i + 1] = d[i + 2] = v;
+                    }
+                }
+                const code = jsQR(imageData.data, dw, dh, { inversionAttempts: 'attemptBoth' });
+                return code && code.data ? code.data : null;
+            }
+
+            function buildDecodeSteps(img) {
+                const iw = img.naturalWidth || img.width;
+                const ih = img.naturalHeight || img.height;
+                if (!iw || !ih) return [];
+                const regions = [
+                    { x: 0, y: 0, w: iw, h: ih, max: 1400 },
+                    { x: 0, y: 0, w: iw, h: ih, max: 800 },
+                    { x: iw * 0.15, y: ih * 0.15, w: iw * 0.7, h: ih * 0.7, max: 1000 }
+                ];
+                const overlap = 0.12;
+                const tileW = iw * (0.5 + overlap);
+                const tileH = ih * (0.5 + overlap);
+                for (let row = 0; row < 2; row++) {
+                    for (let col = 0; col < 2; col++) {
+                        const x = Math.max(0, col * iw * 0.5 - (iw * overlap) / 2);
+                        const y = Math.max(0, row * ih * 0.5 - (ih * overlap) / 2);
+                        regions.push({
+                            x: x,
+                            y: y,
+                            w: Math.min(tileW, iw - x),
+                            h: Math.min(tileH, ih - y),
+                            max: 900
+                        });
+                    }
+                }
+                const steps = regions.map(function(region) {
+                    return function() {
+                        const scale = Math.min(1, region.max / Math.max(region.w, region.h));
+                        const dw = Math.max(32, Math.round(region.w * scale));
+                        const dh = Math.max(32, Math.round(region.h * scale));
+                        return decodeRegion(img, region.x, region.y, region.w, region.h, dw, dh, false);
+                    };
+                });
+                steps.push(function() {
+                    const scale = Math.min(1, 1000 / Math.max(iw, ih));
+                    return decodeRegion(
+                        img, 0, 0, iw, ih,
+                        Math.max(32, Math.round(iw * scale)),
+                        Math.max(32, Math.round(ih * scale)),
+                        true
+                    );
+                });
+                return steps;
+            }
+
+            function decodeImage(img) {
+                const steps = buildDecodeSteps(img);
+                return new Promise(function(resolve) {
+                    let index = 0;
+                    function next() {
+                        if (index >= steps.length) {
+                            resolve(null);
+                            return;
+                        }
+                        let found = null;
+                        try {
+                            found = steps[index]();
+                        } catch (err) {
+                            console.warn('QR decode step failed:', err);
+                        }
+                        index++;
+                        if (found) {
+                            resolve(found);
+                            return;
+                        }
+                        setTimeout(next, 0);
+                    }
+                    next();
+                });
+            }
+
+            function readQrFromSelectedImage() {
+                const file = fromImageInput.files && fromImageInput.files[0];
+                if (!file) {
+                    fromImageInput.click();
+                    return;
+                }
+                if (readingImage) return;
+                if (file.type && file.type.indexOf('image/') !== 0) {
+                    setImageStatus('Choose a photo or image file.', 'error');
+                    return;
+                }
+                if (typeof jsQR !== 'function') {
+                    setImageStatus('QR reader failed to load. Restart the app and try again.', 'error');
+                    return;
+                }
+
+                readingImage = true;
+                readImageBtn.disabled = true;
+                readImageBtn.textContent = 'Reading image...';
+                setImageStatus('Reading the QR code from your image...', 'info');
+
+                loadImageFromFile(file).then(function(img) {
+                    return readWithBarcodeDetector(img).then(function(detected) {
+                        if (detected) return detected;
+                        return decodeImage(img);
+                    });
+                }).then(function(text) {
+                    if (!text) {
+                        setImageStatus('No QR code was found in that image. Use a clearer photo where the code is large and in focus.', 'error');
+                        return;
+                    }
+                    currentLogoUrl = null;
+                    const indicator = document.getElementById('template-logo-indicator');
+                    if (indicator) indicator.style.display = 'none';
+                    qrInput.value = text;
+                    setImageStatus('QR code read. A new code was created from: ' + shortenText(text), 'ok');
+                    generateQRCode();
+                    const display = document.getElementById('qr-code-container');
+                    if (display && display.scrollIntoView) {
+                        display.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }).catch(function(err) {
+                    console.error(err);
+                    setImageStatus('Could not read that image. Choose a photo from your phone and try again.', 'error');
+                }).then(function() {
+                    readingImage = false;
+                    readImageBtn.disabled = false;
+                    readImageBtn.textContent = readImageLabel;
+                });
+            }
+
+            fromImageInput.addEventListener('change', function() {
+                const file = fromImageInput.files && fromImageInput.files[0];
+                if (!file) return;
+                showImagePreview(file);
+                readQrFromSelectedImage();
+            });
+            readImageBtn.addEventListener('click', readQrFromSelectedImage);
+
+            generateBtn.addEventListener('click', generateQRCode);
+            downloadBtn.addEventListener('click', downloadQRCode);
+            copyBtn.addEventListener('click', copyQRCode);
+            favoriteBtn.addEventListener('click', openFavoriteModal);
+            favoriteSaveBtn.addEventListener('click', saveFavoriteFromModal);
+            favoriteCancelBtn.addEventListener('click', closeFavoriteModal);
+            favoriteModal.addEventListener('click', (e) => {
+                if (e.target === favoriteModal) closeFavoriteModal();
+            });
+            favoriteNameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') saveFavoriteFromModal();
+                if (e.key === 'Escape') closeFavoriteModal();
+            });
+            qrInput.addEventListener('keypress', (e) => { if (e.key === 'Enter' && e.ctrlKey) generateQRCode(); });
+            document.querySelectorAll('.qr-template').forEach(btn => {
+                btn.addEventListener('click', () => loadTemplate(btn.dataset.template));
+            });
+
+            console.log('QR Code Generator initialized (DOM)');
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initQRGenerator);
+        } else {
+            initQRGenerator();
+        }
+    })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(function () {});
+        }
+    </script>
+</body>
+</html>
