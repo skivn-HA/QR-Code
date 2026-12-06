@@ -8,13 +8,13 @@
     <group>
         <!-- Top-left finder pattern -->
         <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
-            android:pathData="M34,34h13v13h-13z M37,37h7v7h-7z M39,39h3v3h-3z" />
+            android:pathData="M34,34h13v13h-13z M37,37h7v7h-7z" />
         <!-- Top-right finder pattern -->
         <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
-            android:pathData="M61,34h13v13h-13z M64,37h7v7h-7z M66,39h3v3h-3z" />
+            android:pathData="M61,34h13v13h-13z M64,37h7v7h-7z" />
         <!-- Bottom-left finder pattern -->
         <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
-            android:pathData="M34,61h13v13h-13z M37,64h7v7h-7z M39,66h3v3h-3z" />
+            android:pathData="M34,61h13v13h-13z M37,64h7v7h-7z" />
         <!-- Scattered data modules (bottom-right quadrant + accents) -->
         <path android:fillColor="#FFFFFFFF" android:pathData="M52,34 h3 v3 h-3 z" />
         <path android:fillColor="#FFFFFFFF" android:pathData="M52,40 h3 v3 h-3 z" />
