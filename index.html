@@ -57,6 +57,10 @@
             color: #9ca3af;
             font-size: 0.875rem;
         }
+        .fav-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
     </style>
 </head>
 <body class="text-white">
@@ -84,23 +88,6 @@
         <!-- Main menu -->
         <div id="panel-main" class="w-full max-w-sm space-y-4">
             <div class="grid grid-cols-2 gap-3">
-                <a href="generate.html"
-                   class="home-btn flex flex-col items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
-                    <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/40 text-2xl">
-                        <i class="fas fa-qrcode"></i>
-                    </span>
-                    <span class="block text-sm leading-tight">Create QR Code</span>
-                </a>
-                <a href="barcode.html"
-                   class="home-btn flex flex-col items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
-                    <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/40 text-2xl">
-                        <i class="fas fa-barcode"></i>
-                    </span>
-                    <span class="block text-sm leading-tight">Create Bar Code</span>
-                </a>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
                 <a href="scan.html"
                    class="home-btn flex flex-col items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
                     <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/40 text-2xl">
@@ -114,6 +101,23 @@
                         <i class="fas fa-barcode"></i>
                     </span>
                     <span class="block text-sm leading-tight">Scan Bar Code</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <a href="generate.html"
+                   class="home-btn flex flex-col items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/40 text-2xl">
+                        <i class="fas fa-qrcode"></i>
+                    </span>
+                    <span class="block text-sm leading-tight">Create QR Code</span>
+                </a>
+                <a href="barcode.html"
+                   class="home-btn flex flex-col items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-4 rounded-xl shadow-lg text-center min-h-[7.25rem]">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/40 text-2xl">
+                        <i class="fas fa-barcode"></i>
+                    </span>
+                    <span class="block text-sm leading-tight">Create Bar Code</span>
                 </a>
             </div>
 
@@ -405,9 +409,9 @@
                     dragHandle('fav') +
                     '<div class="flex-1 min-w-0">' +
                         '<div class="flex items-start justify-between gap-2">' +
-                            '<div class="flex items-start gap-2 min-w-0">' +
+                            '<div class="flex items-start gap-2 min-w-0 flex-1">' +
                                 '<i class="fas fa-star text-yellow-400 mt-1 text-base shrink-0"></i>' +
-                                '<span class="font-semibold text-yellow-200 break-words text-lg">' + escapeHtml(fav.name) + '</span>' +
+                                '<span class="fav-name font-semibold text-yellow-200 text-lg">' + escapeHtml(fav.name) + '</span>' +
                             '</div>' +
                             '<button data-act="qr" data-id="' + escapeHtml(fav.id) + '" type="button" ' +
                                 'class="shrink-0 flex items-center justify-center w-10 h-10 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 transition" ' +
