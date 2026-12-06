@@ -366,6 +366,7 @@
             headerFavorites.classList.remove('hidden');
             appShell.classList.remove('justify-center');
             appShell.classList.add('justify-start');
+            QRStorage.loadFolders().forEach(folder => collapsedFolders.add(folder.id));
             renderFavorites();
         }
 
