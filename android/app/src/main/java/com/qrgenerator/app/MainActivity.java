@@ -263,7 +263,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void vibrate(final int milliseconds) {
             int duration = milliseconds;
-            if (duration < 1) duration = 80;
+            if (duration < 1) duration = 160;
             if (duration > 400) duration = 400;
             final int ms = duration;
             runOnUiThread(() -> {

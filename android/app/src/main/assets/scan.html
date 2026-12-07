@@ -378,11 +378,11 @@
         function pulseDetected() {
             if (window.AndroidBridge && window.AndroidBridge.vibrate) {
                 try {
-                    window.AndroidBridge.vibrate(80);
+                    window.AndroidBridge.vibrate(160);
                     return;
                 } catch (e) {}
             }
-            if (navigator.vibrate) navigator.vibrate(80);
+            if (navigator.vibrate) navigator.vibrate(160);
         }
 
         function showResult(text, formatLabel) {
