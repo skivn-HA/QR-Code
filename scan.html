@@ -375,7 +375,18 @@
             }
         });
 
+        function pulseDetected() {
+            if (window.AndroidBridge && window.AndroidBridge.vibrate) {
+                try {
+                    window.AndroidBridge.vibrate(80);
+                    return;
+                } catch (e) {}
+            }
+            if (navigator.vibrate) navigator.vibrate(80);
+        }
+
         function showResult(text, formatLabel) {
+            pulseDetected();
             currentResult = text;
             resultText.textContent = text;
             if (formatLabel) {

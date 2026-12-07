@@ -16,6 +16,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.ViewGroup;
@@ -255,6 +258,31 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return null;
             }
+        }
+
+        @JavascriptInterface
+        public void vibrate(final int milliseconds) {
+            int duration = milliseconds;
+            if (duration < 1) duration = 80;
+            if (duration > 400) duration = 400;
+            final int ms = duration;
+            runOnUiThread(() -> {
+                Vibrator vibrator;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    VibratorManager manager =
+                            (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    vibrator = manager != null ? manager.getDefaultVibrator() : null;
+                } else {
+                    vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                }
+                if (vibrator == null || !vibrator.hasVibrator()) return;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(
+                            ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    vibrator.vibrate(ms);
+                }
+            });
         }
 
         @JavascriptInterface

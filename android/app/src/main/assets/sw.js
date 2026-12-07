@@ -1,4 +1,4 @@
-const CACHE = "qr-code-v8";
+const CACHE = "qr-code-v9";
 const SHELL = [
     "./",
     "./index.html",
